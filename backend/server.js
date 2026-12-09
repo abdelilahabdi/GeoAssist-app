@@ -1,6 +1,20 @@
 const express = require("express") ;
 const mongoose = require("mongoose") ;
+const login = require("./controllers/authController");
+const requireAuth = require("./middlewares/requireAuth");
+
+
+
 const app = express() ;
+
+
+app.use(express.json());
+
+app.post("/api/auth/login", login);
+
+app.get("/api/auth/me", requireAuth, (req,res) => {
+    res.json(req.user);
+});
 
 app.get("/", (req,res) => {
     res.json({ message : "welcome en GeoAssist"});
