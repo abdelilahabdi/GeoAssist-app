@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import SecteurSelect from "./SecteurSelect";
+import MesSites from "./MesSites";
+
 
 function App() {
   const [email, setEmail] = useState("");
@@ -156,6 +158,7 @@ if (verification) {
         <h1>{titre}</h1>
         <p>Bienvenue {session.user.nom}</p>
         {role === "client" && <SecteurSelect token={session.token} />}
+        {role === "client" && <MesSites token={session.token} />}
         <button onClick={handleLogout}>Se déconnecter</button>
       </main>
     );
