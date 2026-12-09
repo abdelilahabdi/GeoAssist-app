@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router";
+
 
 function App() {
   const [email, setEmail] = useState("");
@@ -100,23 +102,12 @@ if (verification) {
 
 
 
-if (session) {
-  const titre = session.user.role === "client"
-    ? "Espace client"
-    : "Espace technicien";
 
-  return (
-    <main>
-      <h1>{titre}</h1>
-      <p>Bienvenue {session.user.nom}</p>
-      <button onClick={handleLogout}>
-        Se déconnecter
-      </button>
-    </main>
-  );
-}
 
-  return (
+
+
+
+  let page = (
     <main>
       <h1>Connexion à GeoAssist</h1>
 
@@ -147,8 +138,33 @@ if (session) {
 
         <button type="submit">Se connecter</button>
       </form>
+
       <p role="status">{message}</p>
     </main>
+  );
+
+  let chemin = "/login";
+
+  if (session) {
+    const role = session.user.role;
+    chemin = "/" + role;
+
+    const titre = role === "client" ? "Espace client" : "Espace technicien";
+
+    page = (
+      <main>
+        <h1>{titre}</h1>
+        <p>Bienvenue {session.user.nom}</p>
+        <button onClick={handleLogout}>Se déconnecter</button>
+      </main>
+    );
+  }
+
+  return (
+    <Routes>
+      <Route path={chemin} element={page} />
+      <Route path="*" element={<Navigate to={chemin} replace />} />
+    </Routes>
   );
 }
 
