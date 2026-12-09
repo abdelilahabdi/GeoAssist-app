@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
-import SecteurSelect from "./SecteurSelect";
+//import SecteurSelect from "./SecteurSelect";
 import MesSites from "./MesSites";
-
+import NouveauSite from "./NouveauSite";
 
 function App() {
   const [email, setEmail] = useState("");
@@ -10,7 +10,7 @@ function App() {
   const [message, setMessage] = useState("");
   const [session, setSession] = useState(null);
   const [verification, setVerification] = useState(true);
-
+  const [versionSites, setVersionSites] = useState(0);
 
 
 
@@ -157,8 +157,19 @@ if (verification) {
       <main>
         <h1>{titre}</h1>
         <p>Bienvenue {session.user.nom}</p>
-        {role === "client" && <SecteurSelect token={session.token} />}
-        {role === "client" && <MesSites token={session.token} />}
+        
+
+
+
+        {role === "client" && (
+  <>
+    <MesSites key={versionSites} token={session.token} />
+    <NouveauSite
+      token={session.token}
+      onCree={() => setVersionSites(version => version + 1)}
+    />
+  </>
+)}
         <button onClick={handleLogout}>Se déconnecter</button>
       </main>
     );
