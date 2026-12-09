@@ -3,7 +3,7 @@ const mongoose = require("mongoose") ;
 const login = require("./controllers/authController");
 const requireAuth = require("./middlewares/requireAuth");
 const secteurRoutes = require("./routes/secteurRoutes");
-
+const siteRoutes = require("./routes/siteRoutes");
 
 const app = express() ;
 
@@ -11,6 +11,8 @@ const app = express() ;
 app.use(express.json());
 
 app.use("/api/secteurs", secteurRoutes);
+
+app.use("/api/sites", siteRoutes);
 
 app.post("/api/auth/login", login);
 
