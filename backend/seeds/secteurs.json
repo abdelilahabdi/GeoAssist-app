@@ -1,0 +1,5 @@
+[
+  { "code": "MAA", "libelle": "Maârif", "actif": true },
+  { "code": "BRG", "libelle": "Bourgogne", "actif": true },
+  { "code": "SMD", "libelle": "Sidi Maârouf", "actif": false }
+]
