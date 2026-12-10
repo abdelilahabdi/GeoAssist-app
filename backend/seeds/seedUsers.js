@@ -33,6 +33,11 @@ async function seedUsers() {
       nouveaux += result.upsertedCount;
     }
 
+    await User.updateMany(
+  { role: "technicien", disponible: { $exists: false } },
+  { $set: { disponible: false } }
+);
+
     console.log("Nouveaux comptes :", nouveaux);
 
     
