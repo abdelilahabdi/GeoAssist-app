@@ -18,10 +18,13 @@ const userSchema = new mongoose.Schema({
     required: true,
     select: false
   },
-  role: {
+    role: {
     type: String,
     required: true,
     enum: ["client", "technicien"]
+  },
+  disponible: {
+    type: Boolean
   }
 });
 
