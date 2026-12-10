@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
 //import SecteurSelect from "./SecteurSelect";
 import MesSites from "./MesSites";
+import DisponibiliteTechnicien from "./DisponibiliteTechnicien";
 import MesSignalements from "./MesSignalements";
 import NouveauSite from "./NouveauSite";
 
@@ -159,7 +160,9 @@ if (verification) {
         <h1>{titre}</h1>
         <p>Bienvenue {session.user.nom}</p>
         
-
+  {role === "technicien" && (
+  <DisponibiliteTechnicien token={session.token} />
+)}
 
 
         {role === "client" && (
