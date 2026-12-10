@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
 //import SecteurSelect from "./SecteurSelect";
 import MesSites from "./MesSites";
+import MesSignalements from "./MesSignalements";
 import NouveauSite from "./NouveauSite";
 
 function App() {
@@ -164,6 +165,8 @@ if (verification) {
         {role === "client" && (
   <>
     <MesSites key={versionSites} token={session.token} />
+    <MesSignalements token={session.token} />
+    
     <NouveauSite
       token={session.token}
       onCree={() => setVersionSites(version => version + 1)}
