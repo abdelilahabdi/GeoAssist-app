@@ -3,6 +3,52 @@ import { useEffect, useState } from "react";
 function MesSites({ token }) {
   const [sites, setSites] = useState([]);
   const [message, setMessage] = useState("Chargement des sites…");
+  const [siteEnEdition, setSiteEnEdition] = useState(null);
+  const [enregistrement, setEnregistrement] = useState(false);
+const [messageEdition, setMessageEdition] = useState("");
+ 
+async function enregistrerSite(event, siteId) {
+  event.preventDefault();
+
+  const formulaire = new FormData(event.currentTarget);
+  const nom = formulaire.get("nom");
+  const adresse = formulaire.get("adresse");
+
+  setEnregistrement(true);
+  setMessageEdition("");
+
+  try {
+    const reponse = await fetch("/api/sites/" + siteId, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      },
+      body: JSON.stringify({ nom, adresse })
+    });
+
+    const resultat = await reponse.json();
+
+    if (!reponse.ok) {
+      setMessageEdition(resultat.message || "Modification impossible.");
+      return;
+    }
+
+    setSites(liste => liste.map(site => {
+      if (site._id === siteId) {
+        return { ...site, nom: resultat.nom, adresse: resultat.adresse };
+      }
+      return site;
+    }));
+
+    setSiteEnEdition(null);
+    setMessageEdition("Site modifié.");
+  } catch {
+    setMessageEdition("Impossible d’enregistrer le site. Réessayez.");
+  } finally {
+    setEnregistrement(false);
+  }
+}
 
   useEffect(() => {
     let active = true;
@@ -40,12 +86,51 @@ function MesSites({ token }) {
 
       {message && <p role="status">{message}</p>}
 
+
+      {messageEdition && <p role="status">{messageEdition}</p>}
       <ul>
         {sites.map((site) => (
           <li key={site._id}>
             <strong>{site.nom}</strong>
             <div>{site.adresse}</div>
             <div>Secteur : {site.secteur.libelle}</div>
+
+            {siteEnEdition === site._id ? (
+  <form onSubmit={event => enregistrerSite(event, site._id)}>
+    <label>
+      Nom du site
+      <input name="nom" defaultValue={site.nom} required />
+    </label>
+
+    <label>
+      Adresse
+      <input name="adresse" defaultValue={site.adresse} required />
+    </label>
+
+    <button type="submit" disabled={enregistrement}>
+      {enregistrement ? "Enregistrement…" : "Enregistrer"}
+    </button>
+
+    <button
+      type="button"
+      disabled={enregistrement}
+      onClick={() => setSiteEnEdition(null)}
+    >
+      Annuler
+    </button>
+  </form>
+) : (
+  <button
+    type="button"
+    disabled={enregistrement}
+    onClick={() => {
+      setMessageEdition("");
+      setSiteEnEdition(site._id);
+    }}
+  >
+    Modifier
+  </button>
+)}
           </li>
         ))}
       </ul>
