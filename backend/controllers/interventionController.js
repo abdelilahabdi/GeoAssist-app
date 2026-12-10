@@ -46,4 +46,82 @@ async function creerIntervention(req, res) {
   return res.status(resultat.code).json(resultat.corps);
 }
 
-module.exports = { creerIntervention };
+
+
+async function listerMesInterventions(req, res) {
+  const filtre = {};
+
+  if (req.user.role === "client") {
+    filtre.client = req.user.id;
+  } else if (req.user.role === "technicien") {
+    filtre.technicien = req.user.id;
+  } else {
+    return res.status(403).json({ message: "Accès refusé." });
+  }
+
+
+
+  const { statut, secteur } = req.query;
+
+if (statut !== undefined) {
+  const statutsAutorises = Intervention.schema.path("statut").enumValues;
+
+  if (!statutsAutorises.includes(statut)) {
+    return res.status(400).json({ message: "Statut invalide." });
+  }
+
+  filtre.statut = statut;
+}
+
+if (secteur !== undefined) {
+  if (typeof secteur !== "string" || !/^[0-9a-f]{24}$/i.test(secteur)) {
+    return res.status(400).json({ message: "Identifiant du secteur invalide." });
+  }
+
+  filtre.secteur = secteur;
+}
+
+
+  const interventions = await Intervention.find(filtre)
+    .select("titre statut dateCreation site secteur")
+    .populate("site", "nom")
+    .populate("secteur", "libelle")
+    .sort({ dateCreation: -1 });
+
+  return res.json(interventions);
+}
+
+
+
+async function consulterIntervention(req, res) {
+  const id = req.params.id;
+
+  if (!/^[0-9a-f]{24}$/i.test(id)) {
+    return res.status(400).json({ message: "Identifiant de l’intervention invalide." });
+  }
+
+  const filtre = { _id: id };
+
+  if (req.user.role === "client") {
+    filtre.client = req.user.id;
+  } else if (req.user.role === "technicien") {
+    filtre.technicien = req.user.id;
+  } else {
+    return res.status(403).json({ message: "Accès refusé." });
+  }
+
+  const intervention = await Intervention.findOne(filtre)
+    .populate("site", "nom adresse")
+    .populate("secteur", "libelle")
+    .populate("historique.acteur", "nom");
+
+  if (!intervention) {
+    return res.status(404).json({ message: "Intervention introuvable." });
+  }
+
+  return res.json(intervention);
+}
+
+
+
+module.exports = { creerIntervention, listerMesInterventions, consulterIntervention };
