@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router";
 //import SecteurSelect from "./SecteurSelect";
 import MesSites from "./MesSites";
 import DisponibiliteTechnicien from "./DisponibiliteTechnicien";
+import PositionTechnicien from "./PositionTechnicien";
 import MesSignalements from "./MesSignalements";
 import NouveauSite from "./NouveauSite";
 
@@ -162,6 +163,10 @@ if (verification) {
         
   {role === "technicien" && (
   <DisponibiliteTechnicien token={session.token} />
+)}
+
+{role === "technicien" && (
+  <PositionTechnicien token={session.token} />
 )}
 
 
