@@ -2,7 +2,8 @@ const mongoose = require("mongoose");
 const Site = require("../models/Site");
 const Secteur = require("../models/Secteur");
 const Intervention = require("../models/Intervention");
-const { preparerSignalement } = require("../services/interventionService");
+const User = require("../models/User");
+const { preparerSignalement, trouverInterventionsProches } = require("../services/interventionService");
 
 async function creerIntervention(req, res) {
   const { site: siteId, titre, description } = req.body || {};
@@ -93,6 +94,37 @@ if (secteur !== undefined) {
 
 
 
+async function rechercherInterventionsProches(req, res) {
+  const { rayon } = req.query;
+  const rayonKm = Number(rayon);
+
+  if (typeof rayon !== "string" || !Number.isFinite(rayonKm) || rayonKm < 0.1 || rayonKm > 50) {
+    return res.status(400).json({ message: "Le rayon doit être un nombre entre 0.1 et 50 km." });
+  }
+
+  const technicien = await User.findById(req.user.id).select("disponible location").lean();
+  if (!technicien) {
+    return res.status(404).json({ message: "Technicien introuvable." });
+  }
+  if (!technicien.disponible) {
+    return res.status(409).json({ message: "Le technicien est indisponible." });
+  }
+  if (!technicien.location) {
+    return res.status(409).json({ message: "Enregistrez votre position avant la recherche." });
+  }
+
+  const missionActive = await Intervention.exists({
+    technicien: technicien._id,
+    statut: { $in: ["affectee", "en_cours"] }
+  });
+  if (missionActive) {
+    return res.status(409).json({ message: "Vous avez déjà une mission active." });
+  }
+
+  const interventions = await trouverInterventionsProches(technicien.location, rayonKm);
+  return res.json(interventions);
+}
+
 async function consulterIntervention(req, res) {
   const id = req.params.id;
 
@@ -124,4 +156,4 @@ async function consulterIntervention(req, res) {
 
 
 
-module.exports = { creerIntervention, listerMesInterventions, consulterIntervention };
+module.exports = { creerIntervention, listerMesInterventions, rechercherInterventionsProches, consulterIntervention };
