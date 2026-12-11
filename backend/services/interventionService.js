@@ -24,6 +24,38 @@ function preparerSignalement(site, clientId, titre, description) {
   };
 }
 
+function rayonValide(rayonKm) {
+  return Number.isFinite(rayonKm) && rayonKm >= 0.1 && rayonKm <= 50;
+}
+
+async function motifIneligibilite(technicien) {
+  if (!technicien.disponible) return "Le technicien est indisponible.";
+  if (!technicien.location) return "Enregistrez votre position avant de continuer.";
+  if (await Intervention.missionActiveDuTechnicien(technicien.id)) return "Vous avez déjà une mission active.";
+  return null;
+}
+
+function preparerPriseEnCharge(technicienId) {
+  const statut = "affectee";
+  return {
+    $set: { technicien: technicienId, statut },
+    $push: { historique: { statut, acteur: technicienId, date: new Date() } }
+  };
+}
+
+function attribuerIntervention(id, technicien, rayonKm) {
+  const rayonTerrestreKm = 6378.1;
+  return Intervention.findOneAndUpdate({
+    _id: id,
+    statut: "a_prendre_en_charge",
+    location: { $geoWithin: { $centerSphere: [technicien.location.coordinates, rayonKm / rayonTerrestreKm] } }
+  }, preparerPriseEnCharge(technicien.id), {
+    returnDocument: "after",
+    projection: { titre: 1, statut: 1, technicien: 1 },
+    runValidators: true
+  });
+}
+
 function trouverInterventionsProches(position, rayonKm, avecCarte = false) {
   return Intervention.aggregate([
     {
@@ -67,4 +99,7 @@ function trouverInterventionsProches(position, rayonKm, avecCarte = false) {
   ]);
 }
 
-module.exports = { preparerSignalement, trouverInterventionsProches };
+module.exports = {
+  preparerSignalement, trouverInterventionsProches, rayonValide,
+  motifIneligibilite, preparerPriseEnCharge, attribuerIntervention
+};

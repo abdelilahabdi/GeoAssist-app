@@ -24,6 +24,17 @@ const interventionSchema = new mongoose.Schema({
   historique: [evenementSchema]
 });
 
+const statutsActifs = ["affectee", "en_cours"];
+
 interventionSchema.index({ location: "2dsphere" });
+interventionSchema.index({ technicien: 1 }, {
+  name: "une_mission_active_par_technicien",
+  unique: true,
+  partialFilterExpression: { technicien: { $type: "objectId" }, statut: { $in: statutsActifs } }
+});
+
+interventionSchema.statics.missionActiveDuTechnicien = function (technicienId) {
+  return this.exists({ technicien: technicienId, statut: { $in: statutsActifs } });
+};
 
 module.exports = mongoose.model("Intervention", interventionSchema);
