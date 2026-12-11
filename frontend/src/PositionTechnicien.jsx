@@ -1,10 +1,21 @@
 import { useState } from "react";
+import CartePosition from "./CartePosition";
+
 
 export default function PositionTechnicien({ token }) {
   const [message, setMessage] = useState("");
   const [enCours, setEnCours] = useState(false);
 
+  const [pointChoisi, setPointChoisi] = useState(null);
+
+function choisirPoint(point) {
+  if (enCours) return;
+  setPointChoisi(point);
+  setMessage("");
+}
+
   async function enregistrerPosition(longitude, latitude) {
+    setEnCours(true);
     setMessage("Enregistrement de la position…");
 
     try {
@@ -69,6 +80,20 @@ export default function PositionTechnicien({ token }) {
       <button type="button" onClick={demanderPosition} disabled={enCours}>
         Utiliser ma position
       </button>
+       
+       <p>Vous pouvez aussi choisir votre position sur la carte.</p>
+
+<CartePosition position={pointChoisi} onChoisir={choisirPoint} />
+
+<button
+  type="button"
+  disabled={!pointChoisi || enCours}
+  onClick={() => enregistrerPosition(pointChoisi.lng, pointChoisi.lat)}
+>
+  Enregistrer le point choisi
+</button>
+
+
       <p role="status">{message}</p>
     </section>
   );
