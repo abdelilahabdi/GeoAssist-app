@@ -1,4 +1,6 @@
 const mongoose = require("mongoose");
+const pointSchema = require("./pointSchema");
+
 
 const userSchema = new mongoose.Schema({
   nom: {
@@ -25,7 +27,10 @@ const userSchema = new mongoose.Schema({
   },
   disponible: {
     type: Boolean
-  }
+  },
+
+  location: { type: pointSchema },
+positionUpdatedAt: { type: Date }
 });
 
 module.exports = mongoose.model("User", userSchema);
