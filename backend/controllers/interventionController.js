@@ -2,7 +2,6 @@ const mongoose = require("mongoose");
 const Site = require("../models/Site");
 const Secteur = require("../models/Secteur");
 const Intervention = require("../models/Intervention");
-const User = require("../models/User");
 const { preparerSignalement, trouverInterventionsProches } = require("../services/interventionService");
 
 async function creerIntervention(req, res) {
@@ -102,10 +101,7 @@ async function rechercherInterventionsProches(req, res) {
     return res.status(400).json({ message: "Le rayon doit être un nombre entre 0.1 et 50 km." });
   }
 
-  const technicien = await User.findById(req.user.id).select("disponible location").lean();
-  if (!technicien) {
-    return res.status(404).json({ message: "Technicien introuvable." });
-  }
+  const technicien = req.user;
   if (!technicien.disponible) {
     return res.status(409).json({ message: "Le technicien est indisponible." });
   }
@@ -114,14 +110,15 @@ async function rechercherInterventionsProches(req, res) {
   }
 
   const missionActive = await Intervention.exists({
-    technicien: technicien._id,
+    technicien: technicien.id,
     statut: { $in: ["affectee", "en_cours"] }
   });
   if (missionActive) {
     return res.status(409).json({ message: "Vous avez déjà une mission active." });
   }
 
-  const interventions = await trouverInterventionsProches(technicien.location, rayonKm);
+  const avecCarte = req.query.carte === "1";
+  const interventions = await trouverInterventionsProches(technicien.location, rayonKm, avecCarte);
   return res.json(interventions);
 }
 

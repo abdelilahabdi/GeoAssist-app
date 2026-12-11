@@ -2,17 +2,17 @@ import { useState } from "react";
 import CartePosition from "./CartePosition";
 
 
-export default function PositionTechnicien({ token }) {
+export default function PositionTechnicien({ token, positionEnregistree, onEnregistree, interventions }) {
   const [message, setMessage] = useState("");
   const [enCours, setEnCours] = useState(false);
 
   const [pointChoisi, setPointChoisi] = useState(null);
 
-function choisirPoint(point) {
-  if (enCours) return;
-  setPointChoisi(point);
-  setMessage("");
-}
+  function choisirPoint(point) {
+    if (enCours) return;
+    setPointChoisi(point);
+    setMessage("");
+  }
 
   async function enregistrerPosition(longitude, latitude) {
     setEnCours(true);
@@ -39,6 +39,8 @@ function choisirPoint(point) {
       }
 
       const resultat = await reponse.json();
+      onEnregistree(resultat.location);
+      setPointChoisi(null);
       const date = new Date(resultat.positionUpdatedAt);
       setMessage("Position enregistrée le " + date.toLocaleString("fr-FR") + ".");
     } catch {
@@ -80,19 +82,22 @@ function choisirPoint(point) {
       <button type="button" onClick={demanderPosition} disabled={enCours}>
         Utiliser ma position
       </button>
-       
-       <p>Vous pouvez aussi choisir votre position sur la carte.</p>
 
-<CartePosition position={pointChoisi} onChoisir={choisirPoint} />
+      <p>Vous pouvez aussi choisir votre position sur la carte.</p>
+      <CartePosition
+        position={pointChoisi}
+        onChoisir={choisirPoint}
+        positionEnregistree={positionEnregistree}
+        interventions={interventions}
+      />
 
-<button
-  type="button"
-  disabled={!pointChoisi || enCours}
-  onClick={() => enregistrerPosition(pointChoisi.lng, pointChoisi.lat)}
->
-  Enregistrer le point choisi
-</button>
-
+      <button
+        type="button"
+        disabled={!pointChoisi || enCours}
+        onClick={() => enregistrerPosition(pointChoisi.lng, pointChoisi.lat)}
+      >
+        Enregistrer le point choisi
+      </button>
 
       <p role="status">{message}</p>
     </section>

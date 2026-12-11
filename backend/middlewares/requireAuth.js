@@ -18,7 +18,7 @@ async function requireAuth(req, res, next) {
     return res.status(401).json({ message: "Session invalide ou expirée" });
   }
 
-  const user = await User.findById(payload.sub).select("nom email role disponible");
+  const user = await User.findById(payload.sub).select("nom email role disponible location");
 
   if (!user) {
     return res.status(401).json({ message: "Connexion requise" });
@@ -27,8 +27,9 @@ async function requireAuth(req, res, next) {
   req.user = { id: user.id, nom: user.nom, email: user.email, role: user.role };
 
   if (user.role === "technicien") {
-  req.user.disponible = user.disponible === true;
-}
+    req.user.disponible = user.disponible === true;
+    req.user.location = user.location?.toObject() ?? null;
+  }
 
   next();
 }
