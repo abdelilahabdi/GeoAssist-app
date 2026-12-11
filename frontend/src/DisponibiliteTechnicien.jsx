@@ -1,31 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-export default function DisponibiliteTechnicien({ token }) {
-  const [disponible, setDisponible] = useState(null);
+export default function DisponibiliteTechnicien({ token, disponibiliteInitiale }) {
+  const [disponible, setDisponible] = useState(disponibiliteInitiale);
   const [enregistrement, setEnregistrement] = useState(false);
   const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    let actif = true;
-
-    async function chargerDisponibilite() {
-      try {
-        const reponse = await fetch("/api/auth/me", {
-          headers: { Authorization: "Bearer " + token }
-        });
-
-        if (!reponse.ok) throw new Error();
-
-        const profil = await reponse.json();
-        if (actif) setDisponible(profil.disponible);
-      } catch {
-        if (actif) setMessage("Impossible de charger la disponibilité.");
-      }
-    }
-
-    chargerDisponibilite();
-    return () => { actif = false; };
-  }, [token]);
 
   async function changerDisponibilite() {
     setEnregistrement(true);
@@ -51,10 +29,6 @@ export default function DisponibiliteTechnicien({ token }) {
     } finally {
       setEnregistrement(false);
     }
-  }
-
-  if (disponible === null) {
-    return <p role="status">{message || "Chargement de la disponibilité…"}</p>;
   }
 
   return (

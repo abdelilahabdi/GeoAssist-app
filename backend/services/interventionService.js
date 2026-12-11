@@ -24,7 +24,7 @@ function preparerSignalement(site, clientId, titre, description) {
   };
 }
 
-function trouverInterventionsProches(position, rayonKm) {
+function trouverInterventionsProches(position, rayonKm, avecCarte = false) {
   return Intervention.aggregate([
     {
       $geoNear: {
@@ -60,7 +60,8 @@ function trouverInterventionsProches(position, rayonKm) {
         titre: 1,
         site: { $first: "$site.nom" },
         secteur: { $first: "$secteur.libelle" },
-        distanceKm: 1
+        distanceKm: 1,
+        ...(avecCarte ? { location: 1 } : {})
       }
     }
   ]);
