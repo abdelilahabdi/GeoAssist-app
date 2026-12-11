@@ -2,7 +2,9 @@ const mongoose = require("mongoose");
 const Site = require("../models/Site");
 const Secteur = require("../models/Secteur");
 const Intervention = require("../models/Intervention");
-const { preparerSignalement, trouverInterventionsProches } = require("../services/interventionService");
+const {
+  preparerSignalement, trouverInterventionsProches, rayonValide, motifIneligibilite, attribuerIntervention
+} = require("../services/interventionService");
 
 async function creerIntervention(req, res) {
   const { site: siteId, titre, description } = req.body || {};
@@ -97,29 +99,46 @@ async function rechercherInterventionsProches(req, res) {
   const { rayon } = req.query;
   const rayonKm = Number(rayon);
 
-  if (typeof rayon !== "string" || !Number.isFinite(rayonKm) || rayonKm < 0.1 || rayonKm > 50) {
+  if (typeof rayon !== "string" || !rayonValide(rayonKm)) {
     return res.status(400).json({ message: "Le rayon doit être un nombre entre 0.1 et 50 km." });
   }
 
   const technicien = req.user;
-  if (!technicien.disponible) {
-    return res.status(409).json({ message: "Le technicien est indisponible." });
-  }
-  if (!technicien.location) {
-    return res.status(409).json({ message: "Enregistrez votre position avant la recherche." });
-  }
-
-  const missionActive = await Intervention.exists({
-    technicien: technicien.id,
-    statut: { $in: ["affectee", "en_cours"] }
-  });
-  if (missionActive) {
-    return res.status(409).json({ message: "Vous avez déjà une mission active." });
-  }
+  const motif = await motifIneligibilite(technicien);
+  if (motif) return res.status(409).json({ message: motif });
 
   const avecCarte = req.query.carte === "1";
   const interventions = await trouverInterventionsProches(technicien.location, rayonKm, avecCarte);
   return res.json(interventions);
+}
+
+async function prendreEnCharge(req, res) {
+  const { id } = req.params;
+  const rayon = req.body?.rayon;
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return res.status(400).json({ message: "Identifiant de l'intervention invalide." });
+  }
+  if (!rayonValide(rayon)) {
+    return res.status(400).json({ message: "Le rayon doit être un nombre entre 0.1 et 50 km." });
+  }
+
+  const motif = await motifIneligibilite(req.user);
+  if (motif) return res.status(409).json({ message: motif });
+
+  try {
+    const intervention = await attribuerIntervention(id, req.user, rayon);
+    if (intervention) return res.json(intervention);
+  } catch (erreur) {
+    if (erreur.code === 11000 && erreur.keyPattern?.technicien === 1) {
+      return res.status(409).json({ message: "Vous avez déjà une mission active." });
+    }
+    throw erreur;
+  }
+
+  if (!await Intervention.exists({ _id: id })) {
+    return res.status(404).json({ message: "Intervention introuvable." });
+  }
+  return res.status(409).json({ message: "Cette intervention est déjà prise ou hors du rayon de recherche." });
 }
 
 async function consulterIntervention(req, res) {
@@ -153,4 +172,6 @@ async function consulterIntervention(req, res) {
 
 
 
-module.exports = { creerIntervention, listerMesInterventions, rechercherInterventionsProches, consulterIntervention };
+module.exports = {
+  creerIntervention, listerMesInterventions, rechercherInterventionsProches, consulterIntervention, prendreEnCharge
+};

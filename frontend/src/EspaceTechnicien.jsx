@@ -2,11 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import DisponibiliteTechnicien from "./DisponibiliteTechnicien";
 import PositionTechnicien from "./PositionTechnicien";
 
+const resultatsVides = { interventions: [], rayon: null };
+
 export default function EspaceTechnicien({ token }) {
   const [profil, setProfil] = useState(null);
   const [erreurProfil, setErreurProfil] = useState("");
   const [rayon, setRayon] = useState("5");
-  const [interventions, setInterventions] = useState([]);
+  const [resultats, setResultats] = useState(resultatsVides);
+  const { interventions } = resultats;
+  const [priseEnCours, setPriseEnCours] = useState(null);
   const [message, setMessage] = useState("");
   const [chargement, setChargement] = useState(false);
   const recherche = useRef(null);
@@ -37,17 +41,18 @@ export default function EspaceTechnicien({ token }) {
   function actualiserPosition(location) {
     recherche.current?.abort();
     setProfil(ancien => ({ ...ancien, location }));
-    setInterventions([]);
+    setResultats(resultatsVides);
     setMessage("");
     setChargement(false);
   }
 
   async function rechercher(event) {
     event.preventDefault();
+    if (priseEnCours) return;
     recherche.current?.abort();
     const requete = new AbortController();
     recherche.current = requete;
-    setInterventions([]);
+    setResultats(resultatsVides);
     setMessage("");
     setChargement(true);
 
@@ -63,12 +68,37 @@ export default function EspaceTechnicien({ token }) {
         setMessage(resultat.message || "Impossible de rechercher les interventions.");
         return;
       }
-      setInterventions(resultat);
+      setResultats({ interventions: resultat, rayon: Number(rayon) });
       if (resultat.length === 0) setMessage("Aucune intervention dans ce rayon.");
     } catch {
       if (!requete.signal.aborted) setMessage("Impossible de joindre le serveur.");
     } finally {
       if (!requete.signal.aborted) setChargement(false);
+    }
+  }
+
+  async function prendreEnCharge(intervention) {
+    if (priseEnCours) return;
+    setPriseEnCours(intervention._id);
+    setMessage("");
+    try {
+      const reponse = await fetch("/api/interventions/" + intervention._id + "/prise-en-charge", {
+        method: "PATCH",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ rayon: resultats.rayon })
+      });
+      const donnees = await reponse.json();
+      if (!reponse.ok) {
+        if (reponse.status === 409 || reponse.status === 404) setResultats(resultatsVides);
+        setMessage(donnees.message || "Impossible de prendre en charge cette intervention.");
+        return;
+      }
+      setResultats(resultatsVides);
+      setMessage("Vous avez pris en charge « " + donnees.titre + " ».");
+    } catch {
+      setMessage("Impossible de joindre le serveur.");
+    } finally {
+      setPriseEnCours(null);
     }
   }
 
@@ -92,7 +122,7 @@ export default function EspaceTechnicien({ token }) {
             id="rayon" type="number" min="0.1" max="50" step="any" required
             value={rayon} onChange={event => setRayon(event.target.value)}
           />{" "}
-          <button type="submit" disabled={chargement}>Rechercher</button>
+          <button type="submit" disabled={chargement || priseEnCours !== null}>Rechercher</button>
         </form>
         <p role="status">{chargement ? "Recherche en cours…" : message}</p>
         {interventions.length > 0 && (
@@ -101,6 +131,13 @@ export default function EspaceTechnicien({ token }) {
               <li key={item._id}>
                 <strong>{item.titre}</strong>
                 <p>{item.site} · {item.secteur} · {item.distanceKm.toLocaleString("fr-FR")} km</p>
+                <button
+                  type="button"
+                  disabled={priseEnCours !== null}
+                  onClick={() => prendreEnCharge(item)}
+                >
+                  {priseEnCours === item._id ? "Prise en charge en cours…" : "Prendre en charge"}
+                </button>
               </li>
             ))}
           </ol>

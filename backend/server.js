@@ -1,5 +1,6 @@
 const express = require("express") ;
 const mongoose = require("mongoose") ;
+const Intervention = require("./models/Intervention");
 const login = require("./controllers/authController");
 const requireAuth = require("./middlewares/requireAuth");
 const secteurRoutes = require("./routes/secteurRoutes");
@@ -33,6 +34,7 @@ app.get("/", (req,res) => {
 async function startServer () {
     try {
         await mongoose.connect("mongodb://127.0.0.1:27017/geoassist");
+        await Intervention.init();
         console.log("MongoDB connected");
     
 
@@ -40,7 +42,9 @@ app.listen(3000 , () => {
     console.log("GeoAssist is running on port 3000");
 }) ;
 } catch (error) {
-    console.log(error.message);
+    console.error(error.message);
+    await mongoose.disconnect();
+    process.exitCode = 1;
 }
 
 }

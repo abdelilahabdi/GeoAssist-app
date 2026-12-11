@@ -6,7 +6,8 @@ const {
   creerIntervention,
   listerMesInterventions,
   rechercherInterventionsProches,
-  consulterIntervention
+  consulterIntervention,
+  prendreEnCharge
 } = require("../controllers/interventionController");
 
 const router = express.Router();
@@ -15,6 +16,7 @@ router.get("/", requireAuth, listerMesInterventions);
 router.post("/", requireAuth, requireClient, creerIntervention);
 router.get("/proches", requireAuth, requireTechnicien, rechercherInterventionsProches);
 router.get("/:id", requireAuth, consulterIntervention);
+router.patch("/:id/prise-en-charge", requireAuth, requireTechnicien, prendreEnCharge);
 
 
 module.exports = router;

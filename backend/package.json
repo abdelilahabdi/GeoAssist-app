@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test tests/interventionService.test.js",
+    "test:integration": "node --test tests/priseEnCharge.integration.test.js",
     "dev": "node --env-file=.env --watch server.js"
   },
   "keywords": [],
