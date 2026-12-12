@@ -5,6 +5,7 @@ import MesSites from "./MesSites";
 import EspaceTechnicien from "./EspaceTechnicien";
 import MesSignalements from "./MesSignalements";
 import NouveauSite from "./NouveauSite";
+import StatistiquesSecteurs from "./StatistiquesSecteurs";
 
 function App() {
   const [email, setEmail] = useState("");
@@ -167,6 +168,7 @@ if (verification) {
   <>
     <MesSites key={versionSites} token={session.token} />
     <MesSignalements token={session.token} />
+    <StatistiquesSecteurs token={session.token} />
     
     <NouveauSite
       token={session.token}
