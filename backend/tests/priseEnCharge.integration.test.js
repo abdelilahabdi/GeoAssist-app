@@ -51,13 +51,17 @@ function creerDemande(titre, location = origine) {
   return Intervention.create(preparerSignalement(site, new mongoose.Types.ObjectId(), titre, "Test"));
 }
 
-function prendre(technicien, id, rayon = 5) {
+function modifier(technicien, chemin, donnees) {
   const token = jwt.sign({ sub: technicien.id }, process.env.JWT_SECRET, { expiresIn: "5m" });
-  return fetch(url + "/" + id + "/prise-en-charge", {
+  return fetch(url + chemin, {
     method: "PATCH",
     headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify({ rayon })
+    body: JSON.stringify(donnees)
   });
+}
+
+function prendre(technicien, id, rayon = 5) {
+  return modifier(technicien, "/" + id + "/prise-en-charge", { rayon });
 }
 
 function verifierHistorique(demande, technicien) {
@@ -123,4 +127,40 @@ test("MongoDB interdit une deuxième mission active et libère le technicien à 
   await Intervention.updateOne({ _id: premiere._id }, { statut: "terminee" });
   assert.equal((await prendre(technicien, suivante.id)).status, 200);
   verifierHistorique(await Intervention.findById(suivante.id), technicien);
+});
+
+test("seul le technicien affecté avance la mission, une fois par étape, même indisponible", async () => {
+  const amine = await creerTechnicien();
+  const autre = await creerTechnicien();
+  const mission = await creerDemande("Pompe à réparer");
+  const changer = (acteur, statut) => modifier(acteur, "/" + mission.id + "/statut", { statut });
+  assert.equal((await prendre(amine, mission.id)).status, 200);
+  await User.updateOne({ _id: amine._id }, { disponible: false });
+
+  assert.equal((await changer(autre, "en_cours")).status, 404);
+  assert.equal((await changer(amine, "terminee")).status, 409);
+  assert.equal((await changer(amine, "affectee")).status, 409);
+  const affectee = await Intervention.findById(mission.id);
+  verifierHistorique(affectee, amine);
+  assert.equal(affectee.dateCloture, null);
+
+  for (const statut of ["en_cours", "terminee"]) {
+    const reponses = await Promise.all([changer(amine, statut), changer(amine, statut)]);
+    assert.deepEqual(reponses.map(r => r.status).sort(), [200, 409]);
+    const succes = await reponses.find(r => r.ok).json();
+    assert.equal(succes.statut, statut);
+    if (statut === "en_cours") assert.equal(succes.dateCloture, null);
+  }
+  assert.equal((await changer(amine, "en_cours")).status, 409);
+
+  const terminee = await Intervention.findById(mission.id);
+  assert.deepEqual(terminee.historique.map(e => e.statut), ["a_prendre_en_charge", "affectee", "en_cours", "terminee"]);
+  for (const evenement of terminee.historique.slice(-2)) {
+    assert.equal(evenement.acteur.toString(), amine.id);
+    assert.ok(evenement.date instanceof Date);
+  }
+  assert.equal(terminee.dateCloture.getTime(), terminee.historique.at(-1).date.getTime());
+  assert.equal(terminee.technicien.toString(), amine.id);
+  assert.equal(await Intervention.missionActiveDuTechnicien(amine.id), null);
+  assert.equal((await User.findById(amine.id)).disponible, false);
 });
