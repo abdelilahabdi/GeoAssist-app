@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import DisponibiliteTechnicien from "./DisponibiliteTechnicien";
 import PositionTechnicien from "./PositionTechnicien";
+import MesMissions from "./MesMissions";
 
 const resultatsVides = { interventions: [], rayon: null };
 
@@ -11,6 +12,7 @@ export default function EspaceTechnicien({ token }) {
   const [resultats, setResultats] = useState(resultatsVides);
   const { interventions } = resultats;
   const [priseEnCours, setPriseEnCours] = useState(null);
+  const [versionMissions, setVersionMissions] = useState(0);
   const [message, setMessage] = useState("");
   const [chargement, setChargement] = useState(false);
   const recherche = useRef(null);
@@ -77,6 +79,10 @@ export default function EspaceTechnicien({ token }) {
     }
   }
 
+  function actualiserMissions() {
+    setVersionMissions(version => version + 1);
+  }
+
   async function prendreEnCharge(intervention) {
     if (priseEnCours) return;
     setPriseEnCours(intervention._id);
@@ -94,6 +100,7 @@ export default function EspaceTechnicien({ token }) {
         return;
       }
       setResultats(resultatsVides);
+      actualiserMissions();
       setMessage("Vous avez pris en charge « " + donnees.titre + " ».");
     } catch {
       setMessage("Impossible de joindre le serveur.");
@@ -107,6 +114,7 @@ export default function EspaceTechnicien({ token }) {
   return (
     <>
       <DisponibiliteTechnicien token={token} disponibiliteInitiale={profil.disponible} />
+      <MesMissions token={token} version={versionMissions} onActualiser={actualiserMissions} />
       <PositionTechnicien
         token={token}
         positionEnregistree={profil.location}

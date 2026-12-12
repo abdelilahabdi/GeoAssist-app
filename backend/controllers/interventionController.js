@@ -3,7 +3,8 @@ const Site = require("../models/Site");
 const Secteur = require("../models/Secteur");
 const Intervention = require("../models/Intervention");
 const {
-  preparerSignalement, trouverInterventionsProches, rayonValide, motifIneligibilite, attribuerIntervention
+  preparerSignalement, trouverInterventionsProches, rayonValide, motifIneligibilite, attribuerIntervention,
+  appliquerTransition
 } = require("../services/interventionService");
 
 async function creerIntervention(req, res) {
@@ -141,6 +142,22 @@ async function prendreEnCharge(req, res) {
   return res.status(409).json({ message: "Cette intervention est déjà prise ou hors du rayon de recherche." });
 }
 
+async function modifierStatut(req, res) {
+  const { id } = req.params;
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return res.status(400).json({ message: "Identifiant de l'intervention invalide." });
+  }
+
+  const mission = { _id: id, technicien: req.user.id };
+  const intervention = await appliquerTransition(mission, req.body?.statut);
+  if (intervention) return res.json(intervention);
+
+  if (!await Intervention.exists(mission)) {
+    return res.status(404).json({ message: "Mission introuvable." });
+  }
+  return res.status(409).json({ message: "Ce changement de statut est impossible pour cette mission." });
+}
+
 async function consulterIntervention(req, res) {
   const id = req.params.id;
 
@@ -173,5 +190,6 @@ async function consulterIntervention(req, res) {
 
 
 module.exports = {
-  creerIntervention, listerMesInterventions, rechercherInterventionsProches, consulterIntervention, prendreEnCharge
+  creerIntervention, listerMesInterventions, rechercherInterventionsProches, consulterIntervention, prendreEnCharge,
+  modifierStatut
 };

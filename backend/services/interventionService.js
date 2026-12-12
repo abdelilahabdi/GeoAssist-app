@@ -56,6 +56,24 @@ function attribuerIntervention(id, technicien, rayonKm) {
   });
 }
 
+function appliquerTransition(mission, statut) {
+  if (statut !== "en_cours" && statut !== "terminee") return null;
+
+  const statutAttendu = statut === "en_cours" ? "affectee" : "en_cours";
+  const date = new Date();
+  const champs = { statut };
+  if (statut === "terminee") champs.dateCloture = date;
+
+  return Intervention.findOneAndUpdate({ ...mission, statut: statutAttendu }, {
+    $set: champs,
+    $push: { historique: { statut, acteur: mission.technicien, date } }
+  }, {
+    returnDocument: "after",
+    projection: { titre: 1, statut: 1, dateCloture: 1 },
+    runValidators: true
+  });
+}
+
 function trouverInterventionsProches(position, rayonKm, avecCarte = false) {
   return Intervention.aggregate([
     {
@@ -101,5 +119,5 @@ function trouverInterventionsProches(position, rayonKm, avecCarte = false) {
 
 module.exports = {
   preparerSignalement, trouverInterventionsProches, rayonValide,
-  motifIneligibilite, preparerPriseEnCharge, attribuerIntervention
+  motifIneligibilite, preparerPriseEnCharge, attribuerIntervention, appliquerTransition
 };
