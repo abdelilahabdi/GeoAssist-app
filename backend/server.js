@@ -7,6 +7,7 @@ const secteurRoutes = require("./routes/secteurRoutes");
 const siteRoutes = require("./routes/siteRoutes");
 const interventionRoutes = require("./routes/interventionRoutes");
 const technicienRoutes = require("./routes/technicienRoutes");
+const statistiquesRoutes = require("./routes/statistiquesRoutes");
 
 const app = express() ;
 
@@ -19,6 +20,7 @@ app.use("/api/sites", siteRoutes);
 
 app.use("/api/interventions", interventionRoutes);
 app.use("/api/techniciens", technicienRoutes);
+app.use("/api/statistiques", statistiquesRoutes);
 app.post("/api/auth/login", login);
 
 app.get("/api/auth/me", requireAuth, (req,res) => {

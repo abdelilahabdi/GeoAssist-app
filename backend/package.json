@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test tests/interventionService.test.js",
-    "test:integration": "node --test tests/priseEnCharge.integration.test.js",
+    "test:integration": "node --test tests/*.integration.test.js",
     "dev": "node --env-file=.env --watch server.js"
   },
   "keywords": [],
