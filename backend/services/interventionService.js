@@ -1,3 +1,4 @@
+const { Types } = require("mongoose");
 const Intervention = require("../models/Intervention");
 const Site = require("../models/Site");
 const Secteur = require("../models/Secteur");
@@ -74,6 +75,23 @@ function appliquerTransition(mission, statut) {
   });
 }
 
+async function enregistrerNote(filtre, texte, utilisateur) {
+  const note = {
+    _id: new Types.ObjectId(),
+    texte,
+    auteur: utilisateur.id,
+    date: new Date()
+  };
+  const resultat = await Intervention.updateOne(
+    { ...filtre, statut: { $ne: "terminee" } },
+    { $push: { notes: note } },
+    { runValidators: true }
+  );
+
+  if (!resultat.matchedCount) return null;
+  return { ...note, auteur: { _id: utilisateur.id, nom: utilisateur.nom } };
+}
+
 function trouverInterventionsProches(position, rayonKm, avecCarte = false) {
   return Intervention.aggregate([
     {
@@ -119,5 +137,5 @@ function trouverInterventionsProches(position, rayonKm, avecCarte = false) {
 
 module.exports = {
   preparerSignalement, trouverInterventionsProches, rayonValide,
-  motifIneligibilite, preparerPriseEnCharge, attribuerIntervention, appliquerTransition
+  motifIneligibilite, preparerPriseEnCharge, attribuerIntervention, appliquerTransition, enregistrerNote
 };

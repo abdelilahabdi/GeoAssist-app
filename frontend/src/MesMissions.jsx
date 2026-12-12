@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import DetailIntervention from "./DetailIntervention";
 
 const etapes = {
   affectee: { libelle: "Affectée", action: "Démarrer", suivant: "en_cours" },
@@ -7,6 +8,7 @@ const etapes = {
 };
 
 export default function MesMissions({ token, version, onActualiser }) {
+  const [idOuvert, setIdOuvert] = useState(null);
   const [missions, setMissions] = useState(null);
   const [erreurListe, setErreurListe] = useState("");
   const [message, setMessage] = useState("");
@@ -82,6 +84,14 @@ export default function MesMissions({ token, version, onActualiser }) {
                     {etape.action}
                   </button>
                 )}
+                <button
+                  type="button"
+                  aria-expanded={idOuvert === mission._id}
+                  onClick={() => setIdOuvert(idOuvert === mission._id ? null : mission._id)}
+                >
+                  {idOuvert === mission._id ? "Fermer le détail" : "Voir le détail"}
+                </button>
+                {idOuvert === mission._id && <DetailIntervention key={mission.statut} id={mission._id} token={token} />}
               </li>
             );
           })}

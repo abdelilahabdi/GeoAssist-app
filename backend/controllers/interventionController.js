@@ -4,7 +4,7 @@ const Secteur = require("../models/Secteur");
 const Intervention = require("../models/Intervention");
 const {
   preparerSignalement, trouverInterventionsProches, rayonValide, motifIneligibilite, attribuerIntervention,
-  appliquerTransition
+  appliquerTransition, enregistrerNote
 } = require("../services/interventionService");
 
 async function creerIntervention(req, res) {
@@ -51,18 +51,15 @@ async function creerIntervention(req, res) {
 
 
 
+function filtreParticipant(utilisateur) {
+  if (utilisateur.role === "client") return { client: utilisateur.id };
+  if (utilisateur.role === "technicien") return { technicien: utilisateur.id };
+  return null;
+}
+
 async function listerMesInterventions(req, res) {
-  const filtre = {};
-
-  if (req.user.role === "client") {
-    filtre.client = req.user.id;
-  } else if (req.user.role === "technicien") {
-    filtre.technicien = req.user.id;
-  } else {
-    return res.status(403).json({ message: "Accès refusé." });
-  }
-
-
+  const filtre = filtreParticipant(req.user);
+  if (!filtre) return res.status(403).json({ message: "Accès refusé." });
 
   const { statut, secteur } = req.query;
 
@@ -158,6 +155,32 @@ async function modifierStatut(req, res) {
   return res.status(409).json({ message: "Ce changement de statut est impossible pour cette mission." });
 }
 
+async function ajouterNote(req, res) {
+  const { id } = req.params;
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return res.status(400).json({ message: "Identifiant de l'intervention invalide." });
+  }
+
+  const participant = filtreParticipant(req.user);
+  if (!participant) return res.status(404).json({ message: "Intervention introuvable." });
+  const filtre = { _id: id, ...participant };
+  const texte = typeof req.body?.texte === "string" ? req.body.texte.trim() : "";
+  const texteValide = texte.length > 0 && [...texte].length <= 1000;
+  if (texteValide) {
+    const note = await enregistrerNote(filtre, texte, req.user);
+    if (note) return res.status(201).json(note);
+  }
+
+  const intervention = await Intervention.findOne(filtre).select("statut").lean();
+  if (intervention?.statut === "terminee") {
+    return res.status(409).json({ message: "Cette intervention est terminée." });
+  }
+  if (intervention && !texteValide) {
+    return res.status(400).json({ message: "La note doit contenir entre 1 et 1 000 caractères." });
+  }
+  return res.status(404).json({ message: "Intervention introuvable." });
+}
+
 async function consulterIntervention(req, res) {
   const id = req.params.id;
 
@@ -165,20 +188,15 @@ async function consulterIntervention(req, res) {
     return res.status(400).json({ message: "Identifiant de l’intervention invalide." });
   }
 
-  const filtre = { _id: id };
-
-  if (req.user.role === "client") {
-    filtre.client = req.user.id;
-  } else if (req.user.role === "technicien") {
-    filtre.technicien = req.user.id;
-  } else {
-    return res.status(403).json({ message: "Accès refusé." });
-  }
+  const participant = filtreParticipant(req.user);
+  if (!participant) return res.status(403).json({ message: "Accès refusé." });
+  const filtre = { _id: id, ...participant };
 
   const intervention = await Intervention.findOne(filtre)
     .populate("site", "nom adresse")
     .populate("secteur", "libelle")
-    .populate("historique.acteur", "nom");
+    .populate("historique.acteur", "nom")
+    .populate("notes.auteur", "nom");
 
   if (!intervention) {
     return res.status(404).json({ message: "Intervention introuvable." });
@@ -191,5 +209,5 @@ async function consulterIntervention(req, res) {
 
 module.exports = {
   creerIntervention, listerMesInterventions, rechercherInterventionsProches, consulterIntervention, prendreEnCharge,
-  modifierStatut
+  modifierStatut, ajouterNote
 };

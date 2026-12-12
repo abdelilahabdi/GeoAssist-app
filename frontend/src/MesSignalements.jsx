@@ -1,64 +1,7 @@
 import { useEffect, useState } from "react";
 
-const libellesStatut = {
-  a_prendre_en_charge: "À prendre en charge",
-  affectee: "Affectée",
-  en_cours: "En cours",
-  terminee: "Terminée"
-};
-
-
-function DetailSignalement({ id, token }) {
-  const [detail, setDetail] = useState(null);
-  const [erreur, setErreur] = useState("");
-
-  useEffect(() => {
-    let actif = true;
-
-    async function chargerDetail() {
-      try {
-        const reponse = await fetch("/api/interventions/" + id, {
-          headers: { Authorization: "Bearer " + token }
-        });
-
-        if (!reponse.ok) {
-          throw new Error("Impossible de charger le détail.");
-        }
-
-        const donnees = await reponse.json();
-        if (actif) setDetail(donnees);
-      } catch {
-        if (actif) setErreur("Impossible de charger le détail.");
-      }
-    }
-
-    chargerDetail();
-
-    return () => {
-      actif = false;
-    };
-  }, [id, token]);
-
-  if (erreur) return <p role="status">{erreur}</p>;
-  if (!detail) return <p role="status">Chargement du détail…</p>;
-
-  return (
-    <div>
-      <p><strong>Description :</strong> {detail.description}</p>
-      <p><strong>Adresse :</strong> {detail.site.adresse}</p>
-
-      <h3>Historique</h3>
-      <ul>
-        {detail.historique.map(evenement => (
-          <li key={evenement.statut}>
-            {libellesStatut[evenement.statut]} · {evenement.acteur.nom} ·{" "}
-            {new Date(evenement.date).toLocaleString("fr-FR")}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+import DetailIntervention from "./DetailIntervention";
+import { libellesStatut } from "./libellesStatut";
 
 export default function MesSignalements({ token }) {
   const [signalements, setSignalements] = useState([]);
@@ -178,7 +121,7 @@ const reponse = await fetch("/api/interventions?" + params.toString(), {
     <button type="button" onClick={() => setIdOuvert(null)}>
       Fermer le détail
     </button>
-    <DetailSignalement id={demande._id} token={token} />
+    <DetailIntervention id={demande._id} token={token} />
   </>
 ) : (
   <button type="button" onClick={() => setIdOuvert(demande._id)}>

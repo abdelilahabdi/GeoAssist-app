@@ -10,6 +10,12 @@ const evenementSchema = new mongoose.Schema({
   date: { type: Date, required: true }
 }, { _id: false });
 
+const noteSchema = new mongoose.Schema({
+  texte: { type: String, required: true, trim: true, validate: valeur => [...valeur].length <= 1000 },
+  auteur: { type: ObjectId, ref: "User", required: true },
+  date: { type: Date, required: true }
+});
+
 const interventionSchema = new mongoose.Schema({
   titre: { type: String, required: true, trim: true },
   description: { type: String, required: true, trim: true },
@@ -21,7 +27,8 @@ const interventionSchema = new mongoose.Schema({
   statut: { type: String, enum: statuts, required: true },
   dateCreation: { type: Date, required: true },
   dateCloture: { type: Date, default: null },
-  historique: [evenementSchema]
+  historique: [evenementSchema],
+  notes: [noteSchema]
 });
 
 const statutsActifs = ["affectee", "en_cours"];
