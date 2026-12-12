@@ -39,25 +39,33 @@ after(async () => {
   }
 });
 
-function creerTechnicien() {
+function creerCompte(nom, role) {
   return User.create({
-    nom: "Technicien", email: randomUUID() + "@example.test", passwordHash: "test",
-    role: "technicien", disponible: true, location: origine
+    nom, email: randomUUID() + "@example.test", passwordHash: "test",
+    role, disponible: true, location: origine
   });
 }
 
-function creerDemande(titre, location = origine) {
-  const site = { _id: new mongoose.Types.ObjectId(), secteur: new mongoose.Types.ObjectId(), location };
-  return Intervention.create(preparerSignalement(site, new mongoose.Types.ObjectId(), titre, "Test"));
+function creerTechnicien() {
+  return creerCompte("Technicien", "technicien");
 }
 
-function modifier(technicien, chemin, donnees) {
-  const token = jwt.sign({ sub: technicien.id }, process.env.JWT_SECRET, { expiresIn: "5m" });
+function creerDemande(titre, location = origine, clientId = new mongoose.Types.ObjectId()) {
+  const site = { _id: new mongoose.Types.ObjectId(), secteur: new mongoose.Types.ObjectId(), location };
+  return Intervention.create(preparerSignalement(site, clientId, titre, "Test"));
+}
+
+function appeler(utilisateur, methode, chemin, donnees) {
+  const token = jwt.sign({ sub: utilisateur.id }, process.env.JWT_SECRET, { expiresIn: "5m" });
   return fetch(url + chemin, {
-    method: "PATCH",
+    method: methode,
     headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
     body: JSON.stringify(donnees)
   });
+}
+
+function modifier(technicien, chemin, donnees) {
+  return appeler(technicien, "PATCH", chemin, donnees);
 }
 
 function prendre(technicien, id, rayon = 5) {
@@ -163,4 +171,74 @@ test("seul le technicien affecté avance la mission, une fois par étape, même 
   assert.equal(terminee.technicien.toString(), amine.id);
   assert.equal(await Intervention.missionActiveDuTechnicien(amine.id), null);
   assert.equal((await User.findById(amine.id)).disponible, false);
+});
+
+test("les participants ajoutent des notes datées, y compris sur une ancienne intervention", async () => {
+  const [meryem, amine, autreClient, autreTechnicien] = await Promise.all([
+    creerCompte("Meryem", "client"), creerCompte("Amine", "technicien"),
+    creerCompte("Autre client", "client"), creerTechnicien()
+  ]);
+  const demande = await creerDemande("Pompe", origine, meryem._id);
+  await Intervention.collection.updateOne({ _id: demande._id }, { $unset: { notes: "" } });
+  const chemin = "/" + demande.id;
+  const noter = (acteur, body) => appeler(acteur, "POST", chemin + "/notes", body);
+  const detail = async acteur => {
+    const reponse = await appeler(acteur, "GET", chemin);
+    assert.equal(reponse.status, 200);
+    return reponse.json();
+  };
+
+  assert.deepEqual((await detail(meryem)).notes, []);
+  assert.equal((await noter(amine, { texte: "Pas encore affecté" })).status, 404);
+  for (const texte of ["", "  \n  ", 42, null, {}, "a".repeat(1001)]) {
+    assert.equal((await noter(meryem, { texte })).status, 400);
+  }
+  const reponse = await noter(meryem, { texte: " x ", auteur: amine.id, date: "2000-01-01" });
+  assert.equal(reponse.status, 201);
+  const premiere = await reponse.json();
+  assert.equal(premiere.texte, "x");
+  assert.deepEqual(premiere.auteur, { _id: meryem.id, nom: "Meryem" });
+  assert.ok(Date.parse(premiere.date) >= demande.dateCreation.getTime());
+
+  assert.equal((await prendre(amine, demande.id)).status, 200);
+  const avant = await detail(amine);
+  const limite = "🔧".repeat(1000);
+  const ajouts = await Promise.all([
+    noter(amine, { texte: " " + limite + " " }), noter(meryem, { texte: "Accès confirmé" })
+  ]);
+  assert.deepEqual(ajouts.map(r => r.status), [201, 201]);
+  for (const acteur of [autreClient, autreTechnicien]) {
+    assert.equal((await noter(acteur, { texte: "Note privée" })).status, 404);
+    assert.equal((await noter(acteur, { texte: "" })).status, 404);
+    assert.equal((await appeler(acteur, "GET", chemin)).status, 404);
+  }
+  const apres = await detail(meryem);
+  assert.equal(apres.statut, avant.statut);
+  assert.deepEqual(apres.historique, avant.historique);
+  assert.equal(apres.notes.length, 3);
+  assert.deepEqual(apres.notes[0], premiere);
+  assert.equal(apres.notes.find(n => n.texte === limite).auteur.nom, "Amine");
+  assert.deepEqual((await detail(amine)).notes, apres.notes);
+});
+
+test("une note en concurrence avec la clôture est ajoutée avant celle-ci ou refusée", async () => {
+  const meryem = await creerCompte("Meryem", "client");
+  const amine = await creerTechnicien();
+  const mission = await creerDemande("Ventilation", origine, meryem._id);
+  const chemin = "/" + mission.id;
+  const noter = acteur => appeler(acteur, "POST", chemin + "/notes", { texte: "Observation" });
+  assert.equal((await prendre(amine, mission.id)).status, 200);
+  assert.equal((await modifier(amine, chemin + "/statut", { statut: "en_cours" })).status, 200);
+  assert.equal((await noter(amine)).status, 201);
+  const [note, cloture] = await Promise.all([
+    noter(meryem), modifier(amine, chemin + "/statut", { statut: "terminee" })
+  ]);
+  assert.equal(cloture.status, 200);
+  assert.ok([201, 409].includes(note.status));
+  for (const acteur of [meryem, amine]) assert.equal((await noter(acteur)).status, 409);
+  assert.equal((await noter(await creerTechnicien())).status, 404);
+  const finale = await Intervention.findById(mission.id);
+  assert.equal(finale.statut, "terminee");
+  assert.equal(finale.notes.length, note.status === 201 ? 2 : 1);
+  assert.deepEqual(finale.historique.map(e => e.statut), ["a_prendre_en_charge", "affectee", "en_cours", "terminee"]);
 });
