@@ -231,35 +231,68 @@ async function envoyerSignalement(event, siteId) {
             </p>
 
             {siteEnEdition === site._id ? (
-              <form onSubmit={event => enregistrerSite(event, site)}>
-                <fieldset disabled={enregistrement || chargementSites || envoiEnCours}>
-                  <legend>Modifier le site</legend>
-                  <label>
-                    Nom du site
-                    <input name="nom" value={textesEdition.nom ?? site.nom} onChange={event => modifierTexte(event, site)} required />
-                  </label>
-                  <label>
-                    Adresse
-                    <input name="adresse" value={textesEdition.adresse ?? site.adresse} onChange={event => modifierTexte(event, site)} required />
-                  </label>
+              <form onSubmit={event => enregistrerSite(event, site)} className="mt-4 space-y-4 rounded-xl border border-gray-200 bg-white p-4">
+                <h3 className="site-form-title text-lg">Modifier le site</h3>
+                <fieldset disabled={enregistrement || chargementSites || envoiEnCours} className="space-y-4">
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor={"nom-" + site._id}>
+                      Nom du site
+                    </label>
+                    <input
+                      id={"nom-" + site._id}
+                      name="nom"
+                      value={textesEdition.nom ?? site.nom}
+                      onChange={event => modifierTexte(event, site)}
+                      required
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 disabled:bg-gray-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor={"adresse-" + site._id}>
+                      Adresse
+                    </label>
+                    <input
+                      id={"adresse-" + site._id}
+                      name="adresse"
+                      value={textesEdition.adresse ?? site.adresse}
+                      onChange={event => modifierTexte(event, site)}
+                      required
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 disabled:bg-gray-100"
+                    />
+                  </div>
 
                   {site.localisationFigee ? (
-                    <p>Le secteur et la position sont figés depuis le premier signalement.</p>
+                    <p className="flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-700">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="5" y="11" width="14" height="10" rx="2" stroke="#173D2B" strokeWidth="2" />
+                        <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#173D2B" strokeWidth="2" strokeLinecap="round" />
+                      </svg>
+                      Le secteur et la position sont verrouillés depuis le premier signalement.
+                    </p>
                   ) : (
                     <>
                       <SecteurSelect token={token} secteurActuel={site.secteur} id={"secteur-" + site._id} />
-                      <p>Cliquez sur la carte pour corriger la position.</p>
+                      <p className="text-sm text-gray-600">Cliquez sur la carte pour corriger la position.</p>
                       <CartePosition position={positionEdition} onChoisir={setPositionEdition} />
-                      <p>Point choisi : longitude {positionEdition.lng.toFixed(5)} · latitude {positionEdition.lat.toFixed(5)}</p>
+                      <p className="text-xs text-gray-600">
+                        Point choisi : longitude {positionEdition.lng.toFixed(5)} · latitude {positionEdition.lat.toFixed(5)}
+                      </p>
                     </>
                   )}
 
-                  <button type="submit">{enregistrement ? "Enregistrement…" : "Enregistrer"}</button>
-                  <button type="button" onClick={() => setSiteEnEdition(null)}>Annuler</button>
+                  <div className="flex gap-3">
+                    <button type="submit" className="rounded-lg bg-[#173D2B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#10271D]">
+                      {enregistrement ? "Enregistrement…" : "Enregistrer"}
+                    </button>
+                    <button type="button" onClick={() => setSiteEnEdition(null)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                      Annuler
+                    </button>
+                  </div>
                 </fieldset>
               </form>
             ) : (
-              <button type="button" disabled={enregistrement || chargementSites} onClick={() => ouvrirEdition(site)} className="mb-3 rounded-lg bg-[#173D2B] px-3 py-2 text-sm text-white hover:bg-[#10271D]">
+              <button type="button" disabled={enregistrement || chargementSites} onClick={() => ouvrirEdition(site)} className="mb-3 mr-3 rounded-lg bg-[#173D2B] px-3 py-2 text-sm text-white hover:bg-[#10271D]">
                 Modifier
               </button>
             )}
