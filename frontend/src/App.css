@@ -270,10 +270,10 @@
   margin: 0 0 8px;
 }
 
-.technicien-card-title {
+.missions-title {
   color: #173D2B;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.3;
-  margin: 0;
+  margin: 0 0 4px;
 }
