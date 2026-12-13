@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
+import "./App.css";
 //import SecteurSelect from "./SecteurSelect";
 import MesSites from "./MesSites";
 import EspaceTechnicien from "./EspaceTechnicien";
@@ -113,39 +114,100 @@ if (verification) {
 
 
   let page = (
-    <main>
-      <h1>Connexion à GeoAssist</h1>
-
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="email">E-mail</label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="username"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
+    <div className="login-page flex flex-col md:flex-row">
+      <section className="md:w-1/2 bg-[#10271D] text-white p-8 flex flex-col justify-center text-left">
+        <div className="max-w-md mx-auto w-full">
+          <div className="flex items-center gap-2">
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" stroke="#D9F99D" strokeWidth="2" />
+              <circle cx="12" cy="12" r="3" fill="#D9F99D" />
+              <path
+                d="M12 3v3M12 18v3M3 12h3M18 12h3"
+                stroke="#D9F99D"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+            <p className="text-base font-bold text-[#D9F99D]">GeoAssist</p>
+          </div>
+          <h1 className="login-title mt-2 mb-4">
+            Vos interventions. Plus proches. Mieux organisées.
+          </h1>
+          <p className="mt-2 mb-6 text-white/80">
+            Interventions techniques de proximité. Gérez vos sites, signalez des
+            pannes et suivez vos interventions facilement.
+          </p>
+          <div className="mt-8 h-2 w-16 bg-[#D9F99D] rounded"></div>
         </div>
+      </section>
 
-        <div>
-          <label htmlFor="password">Mot de passe</label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
+      <section className="md:w-1/2 bg-[#F4F6F8] flex items-center justify-center p-6">
+        <div className="w-full max-w-md bg-white rounded-2xl shadow-md p-8">
+          <h2 className="login-form-title text-2xl font-bold text-left">
+            Connexion
+          </h2>
+          <p className="text-gray-600 mt-1 mb-6 text-left">
+            Accédez à votre espace GeoAssist.
+          </p>
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label
+                className="block text-sm font-medium text-gray-700 mb-1 text-left"
+                htmlFor="email"
+              >
+                E-mail
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+              />
+            </div>
+
+            <div>
+              <label
+                className="block text-sm font-medium text-gray-700 mb-1 text-left"
+                htmlFor="password"
+              >
+                Mot de passe
+              </label>
+              <input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-[#173D2B] text-white py-2 rounded-lg hover:bg-[#10271D]"
+            >
+              Se connecter
+            </button>
+          </form>
+
+          <p role="status" className="mt-4 text-sm text-red-600 text-left">
+            {message}
+          </p>
         </div>
-
-        <button type="submit">Se connecter</button>
-      </form>
-
-      <p role="status">{message}</p>
-    </main>
+      </section>
+    </div>
   );
 
   let chemin = "/login";
