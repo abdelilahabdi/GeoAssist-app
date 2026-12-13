@@ -3,6 +3,7 @@ const mongoose = require("mongoose") ;
 const Intervention = require("./models/Intervention");
 const login = require("./controllers/authController");
 const requireAuth = require("./middlewares/requireAuth");
+const gestionErreurs = require("./middlewares/gestionErreurs");
 const secteurRoutes = require("./routes/secteurRoutes");
 const siteRoutes = require("./routes/siteRoutes");
 const interventionRoutes = require("./routes/interventionRoutes");
@@ -31,7 +32,10 @@ app.get("/", (req,res) => {
     res.json({ message : "welcome en GeoAssist"});
 }) ;
 
-
+app.use("/api", (req, res) => {
+    res.status(404).json({ message: "Route API introuvable." });
+});
+app.use(gestionErreurs);
 
 async function startServer () {
     try {
