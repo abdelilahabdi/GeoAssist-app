@@ -77,29 +77,69 @@ export default function PositionTechnicien({ token, positionEnregistree, onEnreg
   }
 
   return (
-    <section>
-      <h2>Ma position</h2>
-      <button type="button" onClick={demanderPosition} disabled={enCours}>
-        Utiliser ma position
-      </button>
+    <section className="rounded-2xl bg-white p-6 shadow-sm">
+      <div className="mb-4 flex items-center gap-3">
+        <div className="rounded-xl bg-[#F4F6F8] p-2 text-[#173D2B]">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z" stroke="#173D2B" strokeWidth="2" />
+            <circle cx="12" cy="11" r="2.5" fill="#173D2B" />
+          </svg>
+        </div>
+        <div>
+          <h2 className="technicien-card-title">Ma position</h2>
+          <p className="text-sm text-gray-600">Utilisez votre position ou choisissez un point sur la carte.</p>
+        </div>
+      </div>
 
-      <p>Vous pouvez aussi choisir votre position sur la carte.</p>
-      <CartePosition
-        position={pointChoisi}
-        onChoisir={choisirPoint}
-        positionEnregistree={positionEnregistree}
-        interventions={interventions}
-      />
+      <div className="mb-4 flex flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={demanderPosition}
+          disabled={enCours}
+          className="inline-flex items-center gap-2 rounded-lg bg-[#173D2B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#10271D] disabled:opacity-60"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="white" strokeWidth="2" />
+            <circle cx="12" cy="12" r="3" fill="white" />
+          </svg>
+          Utiliser ma position
+        </button>
 
-      <button
-        type="button"
-        disabled={!pointChoisi || enCours}
-        onClick={() => enregistrerPosition(pointChoisi.lng, pointChoisi.lat)}
-      >
-        Enregistrer le point choisi
-      </button>
+        <button
+          type="button"
+          disabled={!pointChoisi || enCours}
+          onClick={() => enregistrerPosition(pointChoisi.lng, pointChoisi.lat)}
+          className="rounded-lg border border-[#173D2B] px-4 py-2 text-sm font-semibold text-[#173D2B] hover:bg-[#D9F99D] disabled:opacity-60"
+        >
+          Enregistrer le point choisi
+        </button>
+      </div>
 
-      <p role="status">{message}</p>
+      <div className="mb-4 overflow-hidden rounded-2xl border border-gray-200">
+        <CartePosition
+          position={pointChoisi}
+          onChoisir={choisirPoint}
+          positionEnregistree={positionEnregistree}
+          interventions={interventions}
+        />
+      </div>
+
+      {positionEnregistree?.coordinates && (
+        <p className="mb-2 text-sm text-gray-600">
+          Position enregistrée : longitude {positionEnregistree.coordinates[0].toFixed(5)} · latitude {positionEnregistree.coordinates[1].toFixed(5)}
+          {positionEnregistree.positionUpdatedAt && (
+            <> · mise à jour le {new Date(positionEnregistree.positionUpdatedAt).toLocaleString("fr-FR")}</>
+          )}
+        </p>
+      )}
+
+      {pointChoisi && (
+        <p className="mb-2 text-sm text-gray-600">
+          Point choisi : longitude {pointChoisi.lng.toFixed(5)} · latitude {pointChoisi.lat.toFixed(5)}
+        </p>
+      )}
+
+      <p role="status" className="text-sm text-gray-600">{message}</p>
     </section>
   );
 }
