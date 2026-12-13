@@ -1,3 +1,4 @@
+import React from "react";
 import { useEffect, useState } from "react";
 
 import DetailIntervention from "./DetailIntervention";
@@ -145,34 +146,40 @@ const reponse = await fetch("/api/interventions?" + params.toString(), {
             </thead>
             <tbody className="divide-y divide-gray-200 bg-white">
               {signalements.map(demande => (
-                <tr key={demande._id}>
-                  <td className="px-4 py-3 text-sm font-medium text-[#10271D]">{demande.titre}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{demande.site.nom}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{demande.secteur.libelle}</td>
-                  <td className="px-4 py-3">
-                    <span className={"inline-flex rounded-full px-3 py-1 text-xs font-semibold " + classeBadgeStatut(demande.statut)}>
-                      {libellesStatut[demande.statut]}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    {idOuvert === demande._id ? (
-                      <>
+                <React.Fragment key={demande._id}>
+                  <tr>
+                    <td className="px-4 py-3 text-sm font-medium text-[#10271D]">{demande.titre}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{demande.site.nom}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{demande.secteur.libelle}</td>
+                    <td className="px-4 py-3">
+                      <span className={"inline-flex rounded-full px-3 py-1 text-xs font-semibold " + classeBadgeStatut(demande.statut)}>
+                        {libellesStatut[demande.statut]}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      {idOuvert === demande._id ? (
                         <button type="button" onClick={() => setIdOuvert(null)} className="inline-flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100">
                           Fermer
                         </button>
+                      ) : (
+                        <button type="button" onClick={() => setIdOuvert(demande._id)} className="inline-flex items-center gap-1 rounded-lg bg-[#173D2B] px-3 py-2 text-sm text-white hover:bg-[#10271D]">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" stroke="white" strokeWidth="2" />
+                            <circle cx="12" cy="12" r="3" stroke="white" strokeWidth="2" />
+                          </svg>
+                          Voir le détail
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                  {idOuvert === demande._id && (
+                    <tr>
+                      <td colSpan={5} className="bg-[#F4F6F8] p-4">
                         <DetailIntervention id={demande._id} token={token} />
-                      </>
-                    ) : (
-                      <button type="button" onClick={() => setIdOuvert(demande._id)} className="inline-flex items-center gap-1 rounded-lg bg-[#173D2B] px-3 py-2 text-sm text-white hover:bg-[#10271D]">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" stroke="white" strokeWidth="2" />
-                          <circle cx="12" cy="12" r="3" stroke="white" strokeWidth="2" />
-                        </svg>
-                        Voir le détail
-                      </button>
-                    )}
-                  </td>
-                </tr>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
               ))}
             </tbody>
           </table>
