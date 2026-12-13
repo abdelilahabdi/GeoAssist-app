@@ -68,38 +68,63 @@ async function enregistrerSite(event) {
 
 
   return (
-    <section>
-      <h2>Nouveau site</h2>
-      <p>Cliquez sur la carte pour placer votre site.</p>
+    <section className="rounded-2xl bg-white p-6 shadow-sm">
+      <div className="mb-6">
+        <h2 className="site-form-title">Nouveau site</h2>
+        <p className="text-sm text-gray-600">
+          Cliquez sur la carte pour placer votre site, puis renseignez ses informations.
+        </p>
+      </div>
 
-      <CartePosition position={position} onChoisir={setPosition} />
+      <div className="mb-4 overflow-hidden rounded-2xl border border-gray-200">
+        <CartePosition position={position} onChoisir={setPosition} />
+      </div>
 
       {position && (
-        <p>
+        <p className="mb-4 text-sm text-gray-600">
           Longitude : {position.lng.toFixed(5)} · Latitude : {position.lat.toFixed(5)}
         </p>
       )}
 
+      <form onSubmit={enregistrerSite} className="space-y-4">
+        <div>
+          <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="nom-site">
+            Nom du site
+          </label>
+          <input
+            id="nom-site"
+            name="nom"
+            required
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 bg-white"
+          />
+        </div>
 
-      <form onSubmit={enregistrerSite}>
-  <div>
-    <label htmlFor="nom-site">Nom du site</label>
-    <input id="nom-site" name="nom" required />
-  </div>
+        <div>
+          <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="adresse-site">
+            Adresse
+          </label>
+          <input
+            id="adresse-site"
+            name="adresse"
+            required
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 bg-white"
+          />
+        </div>
 
-  <div>
-    <label htmlFor="adresse-site">Adresse</label>
-    <input id="adresse-site" name="adresse" required />
-  </div>
+        <div className="rounded-lg border border-gray-200 p-3">
+          <SecteurSelect token={token} />
+        </div>
 
-  <SecteurSelect token={token} />
+        <button
+          type="submit"
+          disabled={envoi}
+          className="rounded-lg bg-[#173D2B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#10271D] disabled:opacity-60"
+        >
+          {envoi ? "Enregistrement…" : "Enregistrer"}
+        </button>
 
-  <button type="submit" disabled={envoi}>
-    {envoi ? "Enregistrement…" : "Enregistrer"}
-  </button>
-
-  <p role="status">{message}</p>
-</form>
+        <p role="status" className="text-sm text-gray-600">{message}</p>
+      </form>
     </section>
   );
 }
