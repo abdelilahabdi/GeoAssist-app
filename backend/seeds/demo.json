@@ -1,0 +1,140 @@
+{
+  "sites": {
+    "atlas": {
+      "client": "meryem",
+      "secteur": "MAA",
+      "nom": "Atelier Atlas",
+      "adresse": "12 rue Atlas, Maârif",
+      "coordinates": [-7.629, 33.586]
+    },
+    "palmier": {
+      "client": "salma",
+      "secteur": "MAA",
+      "nom": "Boutique Palmier",
+      "adresse": "8 rue du Palmier, Maârif",
+      "coordinates": [-7.6335, 33.583]
+    },
+    "massira": {
+      "client": "meryem",
+      "secteur": "MAA",
+      "nom": "Agence Massira",
+      "adresse": "21 boulevard Al Massira, Maârif",
+      "coordinates": [-7.637, 33.5875]
+    },
+    "fleurs": {
+      "client": "salma",
+      "secteur": "BRG",
+      "nom": "Dépôt des Fleurs",
+      "adresse": "6 rue des Fleurs, Bourgogne",
+      "coordinates": [-7.643, 33.595]
+    },
+    "ouest": {
+      "client": "meryem",
+      "secteur": "BRG",
+      "nom": "Bureau Ouest",
+      "adresse": "34 rue des Bureaux, Bourgogne",
+      "coordinates": [-7.65, 33.598]
+    },
+    "phare": {
+      "client": "salma",
+      "secteur": "BRG",
+      "nom": "Atelier du Phare",
+      "adresse": "15 rue du Phare, Bourgogne",
+      "coordinates": [-7.654, 33.604]
+    },
+    "annexe": {
+      "client": "meryem",
+      "secteur": "BRG",
+      "nom": "Annexe des Jardins",
+      "adresse": "9 rue des Jardins, Bourgogne",
+      "coordinates": [-7.647, 33.596]
+    }
+  },
+  "interventions": {
+    "atlas-clim": {
+      "site": "atlas",
+      "titre": "Climatisation à l’arrêt",
+      "description": "Le climatiseur de l’atelier ne démarre plus.",
+      "dateCreation": "2026-12-04T10:00:00Z",
+      "statut": "a_prendre_en_charge"
+    },
+    "palmier-rideau": {
+      "site": "palmier",
+      "titre": "Rideau bloqué",
+      "description": "Le rideau de la boutique reste à mi-hauteur.",
+      "dateCreation": "2026-12-04T11:00:00Z",
+      "statut": "a_prendre_en_charge"
+    },
+    "massira-badge": {
+      "site": "massira",
+      "titre": "Lecteur de badge en panne",
+      "description": "Le lecteur à l’entrée ne reconnaît plus les badges.",
+      "dateCreation": "2026-11-27T09:00:00Z",
+      "statut": "a_prendre_en_charge"
+    },
+    "fleurs-quai": {
+      "site": "fleurs",
+      "titre": "Éclairage du quai",
+      "description": "Les lampes du quai de livraison restent éteintes.",
+      "dateCreation": "2026-12-05T09:00:00Z",
+      "statut": "a_prendre_en_charge"
+    },
+    "ouest-reseau": {
+      "site": "ouest",
+      "titre": "Connexion instable",
+      "description": "La connexion du bureau se coupe régulièrement.",
+      "dateCreation": "2026-12-09T10:00:00Z",
+      "statut": "a_prendre_en_charge"
+    },
+    "phare-ventilation": {
+      "site": "phare",
+      "titre": "Ventilation bruyante",
+      "description": "Le ventilateur de l’atelier vibre au démarrage.",
+      "dateCreation": "2026-12-07T09:00:00Z",
+      "statut": "a_prendre_en_charge"
+    },
+    "atlas-pompe": {
+      "site": "atlas",
+      "titre": "Pompe de relevage",
+      "description": "Le flotteur de la pompe ne déclenchait plus le moteur.",
+      "dateCreation": "2026-12-02T09:00:00Z",
+      "statut": "terminee",
+      "technicien": "yassine",
+      "dureeMinutes": 30
+    },
+    "massira-portail": {
+      "site": "massira",
+      "titre": "Motorisation du portail",
+      "description": "Le portail s’arrêtait avant la fin de sa course.",
+      "dateCreation": "2026-12-03T10:00:00Z",
+      "statut": "terminee",
+      "technicien": "yassine",
+      "dureeMinutes": 90
+    },
+    "palmier-caisse": {
+      "site": "palmier",
+      "titre": "Alimentation de la caisse",
+      "description": "La prise de la caisse ne délivrait plus de courant.",
+      "dateCreation": "2026-12-03T11:00:00Z",
+      "statut": "terminee",
+      "technicien": "nadia",
+      "dureeMinutes": 15
+    },
+    "fleurs-alarme": {
+      "site": "fleurs",
+      "titre": "Alarme du dépôt",
+      "description": "Le détecteur du dépôt se déclenche sans mouvement.",
+      "dateCreation": "2026-12-08T10:00:00Z",
+      "statut": "affectee",
+      "technicien": "yassine"
+    },
+    "ouest-imprimante": {
+      "site": "ouest",
+      "titre": "Imprimante réseau",
+      "description": "L’imprimante refuse les travaux du réseau local.",
+      "dateCreation": "2026-12-09T09:00:00Z",
+      "statut": "en_cours",
+      "technicien": "nadia"
+    }
+  }
+}
