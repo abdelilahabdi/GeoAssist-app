@@ -3,8 +3,7 @@ const Intervention = require("../models/Intervention");
 const Site = require("../models/Site");
 const Secteur = require("../models/Secteur");
 
-function preparerSignalement(site, clientId, titre, description) {
-  const date = new Date();
+function preparerSignalement(site, clientId, titre, description, date = new Date()) {
   const statut = "a_prendre_en_charge";
 
   return {
