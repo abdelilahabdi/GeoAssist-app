@@ -1,9 +1,23 @@
-#root:has(.login-page) {
+#root:has(.login-page),
+#root:has(.app-layout) {
   width: 100%;
   max-width: 100%;
   margin: 0;
   border: none;
   text-align: left;
+}
+
+.app-layout {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  min-height: 100vh;
+}
+
+.app-content {
+  min-height: 0;
 }
 
 .login-page {

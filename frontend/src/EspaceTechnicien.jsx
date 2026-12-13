@@ -113,16 +113,21 @@ export default function EspaceTechnicien({ token }) {
 
   return (
     <>
-      <DisponibiliteTechnicien token={token} disponibiliteInitiale={profil.disponible} />
-      <MesMissions token={token} version={versionMissions} onActualiser={actualiserMissions} />
-      <PositionTechnicien
-        token={token}
-        positionEnregistree={profil.location}
-        onEnregistree={actualiserPosition}
-        interventions={interventions}
-      />
+      <section id="position" className="mb-6">
+        <DisponibiliteTechnicien token={token} disponibiliteInitiale={profil.disponible} />
+        <PositionTechnicien
+          token={token}
+          positionEnregistree={profil.location}
+          onEnregistree={actualiserPosition}
+          interventions={interventions}
+        />
+      </section>
 
-      <section>
+      <section id="mes-missions" className="mb-6">
+        <MesMissions token={token} version={versionMissions} onActualiser={actualiserMissions} />
+      </section>
+
+      <section id="interventions-proches" className="mb-6">
         <h2>Interventions proches</h2>
         <form onSubmit={rechercher}>
           <label htmlFor="rayon">Rayon de recherche (km)</label>{" "}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import "./App.css";
+import Layout from "./Layout";
 //import SecteurSelect from "./SecteurSelect";
 import MesSites from "./MesSites";
 import EspaceTechnicien from "./EspaceTechnicien";
@@ -219,27 +220,41 @@ if (verification) {
     const titre = role === "client" ? "Espace client" : "Espace technicien";
 
     page = (
-      <main>
-        <h1>{titre}</h1>
-        <p>Bienvenue {session.user.nom}</p>
-        
-        {role === "technicien" && <EspaceTechnicien key={session.token} token={session.token} />}
-
+      <Layout user={session.user} role={role} title={titre} onLogout={handleLogout}>
+        {role === "technicien" && (
+          <>
+            <section id="vue-ensemble" className="mb-6">
+              <h1 className="text-2xl font-bold text-[#173D2B]">{titre}</h1>
+              <p className="text-gray-600">Bienvenue {session.user.nom}</p>
+            </section>
+            <EspaceTechnicien key={session.token} token={session.token} />
+          </>
+        )}
 
         {role === "client" && (
-  <>
-    <MesSites key={versionSites} token={session.token} />
-    <MesSignalements token={session.token} />
-    <StatistiquesSecteurs token={session.token} />
-    
-    <NouveauSite
-      token={session.token}
-      onCree={() => setVersionSites(version => version + 1)}
-    />
-  </>
-)}
-        <button onClick={handleLogout}>Se déconnecter</button>
-      </main>
+          <>
+            <section id="vue-ensemble" className="mb-6">
+              <h1 className="text-2xl font-bold text-[#173D2B]">{titre}</h1>
+              <p className="text-gray-600">Bienvenue {session.user.nom}</p>
+            </section>
+            <section id="mes-sites" className="mb-6">
+              <MesSites key={versionSites} token={session.token} />
+            </section>
+            <section id="mes-signalements" className="mb-6">
+              <MesSignalements token={session.token} />
+            </section>
+            <section id="statistiques" className="mb-6">
+              <StatistiquesSecteurs token={session.token} />
+            </section>
+            <section id="nouveau-site" className="mb-6">
+              <NouveauSite
+                token={session.token}
+                onCree={() => setVersionSites((version) => version + 1)}
+              />
+            </section>
+          </>
+        )}
+      </Layout>
     );
   }
 
