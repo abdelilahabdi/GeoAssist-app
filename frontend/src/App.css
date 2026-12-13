@@ -44,9 +44,13 @@
 .app-sidebar {
   position: sticky;
   top: 0;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
+  overflow-y: auto;
+}
+
+@media (min-width: 768px) {
+  .app-sidebar {
+    height: 100vh;
+  }
 }
 
 .app-content {

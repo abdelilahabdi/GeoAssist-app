@@ -95,7 +95,7 @@ async function enregistrerSite(event) {
             id="nom-site"
             name="nom"
             required
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 bg-white"
           />
         </div>
 
@@ -107,7 +107,7 @@ async function enregistrerSite(event) {
             id="adresse-site"
             name="adresse"
             required
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 bg-white"
           />
         </div>
 

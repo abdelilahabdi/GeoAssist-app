@@ -244,7 +244,7 @@ async function envoyerSignalement(event, siteId) {
                       value={textesEdition.nom ?? site.nom}
                       onChange={event => modifierTexte(event, site)}
                       required
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 disabled:bg-gray-100"
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 bg-white disabled:bg-gray-100"
                     />
                   </div>
 
@@ -258,7 +258,7 @@ async function envoyerSignalement(event, siteId) {
                       value={textesEdition.adresse ?? site.adresse}
                       onChange={event => modifierTexte(event, site)}
                       required
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 disabled:bg-gray-100"
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 bg-white disabled:bg-gray-100"
                     />
                   </div>
 
