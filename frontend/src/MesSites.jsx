@@ -299,27 +299,59 @@ async function envoyerSignalement(event, siteId) {
 
             {site.secteur?.actif ? (
               siteASignaler === site._id ? (
-                <form onSubmit={event => envoyerSignalement(event, site._id)}>
-                  <fieldset disabled={envoiEnCours || enregistrement || chargementSites}>
-                    <legend>Signaler une panne — {site.nom}</legend>
+                <form onSubmit={event => envoyerSignalement(event, site._id)} className="mt-4 space-y-4 rounded-xl border border-gray-200 bg-white p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="rounded-xl bg-[#F4F6F8] p-2 text-[#173D2B]">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 3v10" stroke="#173D2B" strokeWidth="2" strokeLinecap="round" />
+                        <path d="M12 17h.01" stroke="#173D2B" strokeWidth="3" strokeLinecap="round" />
+                        <path d="M5 21h14" stroke="#173D2B" strokeWidth="2" strokeLinecap="round" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 className="site-form-title">Signaler une panne</h3>
+                      <p className="text-sm text-gray-600">
+                        Décrivez la panne pour le site {site.nom}, {site.adresse}.
+                      </p>
+                    </div>
+                  </div>
 
-                    <label>
-                      Titre de la panne
-                      <input name="titre" required />
-                    </label>
+                  <fieldset disabled={envoiEnCours || enregistrement || chargementSites} className="space-y-4">
+                    <legend className="sr-only">Signaler une panne — {site.nom}</legend>
 
-                    <label>
-                      Description
-                      <textarea name="description" required />
-                    </label>
+                    <div>
+                      <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor={"titre-panne-" + site._id}>
+                        Titre de la panne
+                      </label>
+                      <input
+                        id={"titre-panne-" + site._id}
+                        name="titre"
+                        required
+                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 disabled:bg-gray-100"
+                      />
+                    </div>
 
-                    <button type="submit">
-                      {envoiEnCours ? "Envoi…" : "Envoyer"}
-                    </button>
+                    <div>
+                      <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor={"description-panne-" + site._id}>
+                        Description
+                      </label>
+                      <textarea
+                        id={"description-panne-" + site._id}
+                        name="description"
+                        required
+                        rows="4"
+                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 disabled:bg-gray-100"
+                      />
+                    </div>
 
-                    <button type="button" onClick={() => setSiteASignaler(null)}>
-                      Annuler
-                    </button>
+                    <div className="flex gap-3">
+                      <button type="submit" className="rounded-lg bg-[#173D2B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#10271D]">
+                        {envoiEnCours ? "Envoi…" : "Envoyer le signalement"}
+                      </button>
+                      <button type="button" onClick={() => setSiteASignaler(null)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                        Annuler
+                      </button>
+                    </div>
                   </fieldset>
                 </form>
               ) : (
