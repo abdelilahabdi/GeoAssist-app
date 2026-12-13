@@ -60,7 +60,7 @@ function PointsRecherche({ positionEnregistree, interventions }) {
 export default function CartePosition({ position, onChoisir, positionEnregistree, interventions }) {
   return (
     <MapContainer
-      center={[33.5731, -7.5898]}
+      center={position ?? [33.5731, -7.5898]}
       zoom={13}
       style={{ height: "320px", width: "100%" }}
     >

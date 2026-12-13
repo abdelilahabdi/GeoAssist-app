@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-function SecteurSelect({ token }) {
+function SecteurSelect({ token, secteurActuel, id = "secteur" }) {
   const [secteurs, setSecteurs] = useState([]);
   const [message, setMessage] = useState("Chargement des secteurs…");
 
@@ -40,9 +40,12 @@ function SecteurSelect({ token }) {
 
   return (
     <div>
-      <label htmlFor="secteur">Secteur</label>
-      <select id="secteur" name="secteur" defaultValue="">
+      <label htmlFor={id}>Secteur</label>
+      <select id={id} name="secteur" defaultValue={secteurActuel?._id ?? ""}>
         <option value="" disabled>Choisir un secteur</option>
+        {secteurActuel && !secteurs.some(secteur => secteur._id === secteurActuel._id) && (
+          <option value={secteurActuel._id} disabled>{secteurActuel.libelle} (inactif)</option>
+        )}
         {secteurs.map((secteur) => (
           <option key={secteur._id} value={secteur._id}>
             {secteur.libelle}
