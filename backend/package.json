@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test tests/interventionService.test.js",
     "test:integration": "node --test tests/*.integration.test.js",
+    "seed": "node --env-file-if-exists=.env seeds/seed.js",
     "dev": "node --env-file=.env --watch server.js"
   },
   "keywords": [],
