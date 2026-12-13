@@ -24,7 +24,7 @@ export default function Sidebar({ role, user, onLogout, menuOuvert, onFermer }) 
     <aside
       className={
         "app-sidebar w-full md:w-64 bg-[#10271D] text-white p-4 " +
-        (menuOuvert ? "block" : "hidden md:block")
+        (menuOuvert ? "block" : "hidden md:flex")
       }
     >
       <div className="flex items-center gap-2 mb-6">
@@ -39,7 +39,7 @@ export default function Sidebar({ role, user, onLogout, menuOuvert, onFermer }) 
       <p className="text-sm font-semibold">{user?.nom}</p>
       <p className="text-xs text-white/70 mb-6">{role}</p>
 
-      <nav className="space-y-2">
+      <nav className="space-y-2 flex-1">
         {liens.map((lien) => (
           <a
             key={lien.href}
@@ -61,7 +61,7 @@ export default function Sidebar({ role, user, onLogout, menuOuvert, onFermer }) 
       <button
         type="button"
         onClick={onLogout}
-        className="mt-6 w-full rounded-lg bg-[#173D2B] px-3 py-2 text-sm text-white hover:bg-[#10271D]"
+        className="mt-auto w-full rounded-lg bg-[#173D2B] px-3 py-2 text-sm text-white hover:bg-[#10271D]"
       >
         Se déconnecter
       </button>

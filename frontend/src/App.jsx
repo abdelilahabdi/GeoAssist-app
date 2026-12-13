@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import "./App.css";
 import Layout from "./Layout";
+import DashboardClient from "./DashboardClient";
 //import SecteurSelect from "./SecteurSelect";
 import MesSites from "./MesSites";
 import EspaceTechnicien from "./EspaceTechnicien";
@@ -234,8 +235,7 @@ if (verification) {
         {role === "client" && (
           <>
             <section id="vue-ensemble" className="mb-6">
-              <h1 className="text-2xl font-bold text-[#173D2B]">{titre}</h1>
-              <p className="text-gray-600">Bienvenue {session.user.nom}</p>
+              <DashboardClient nom={session.user.nom} />
             </section>
             <section id="mes-sites" className="mb-6">
               <MesSites key={versionSites} token={session.token} />
