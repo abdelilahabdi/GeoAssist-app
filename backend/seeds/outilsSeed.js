@@ -3,7 +3,7 @@ const { createHash } = require("node:crypto");
 
 async function executerSeed(initialiser) {
   try {
-    const uri = process.env.MONGODB_SEED_URI || "mongodb://127.0.0.1:27017/geoassist";
+    const uri = process.env.MONGODB_SEED_URI || process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/geoassist";
     await mongoose.connect(uri);
     await initialiser();
   } catch (erreur) {

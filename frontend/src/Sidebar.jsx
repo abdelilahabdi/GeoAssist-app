@@ -23,8 +23,8 @@ export default function Sidebar({ role, user, onLogout, menuOuvert, onFermer }) 
   return (
     <aside
       className={
-        "app-sidebar w-full md:w-64 bg-[#10271D] text-white p-4 " +
-        (menuOuvert ? "block" : "hidden md:flex")
+        "app-sidebar w-full md:w-64 md:shrink-0 bg-[#10271D] text-white p-4 " +
+        (menuOuvert ? "flex flex-col" : "hidden md:flex md:flex-col")
       }
     >
       <div className="flex items-center gap-2 mb-6">
