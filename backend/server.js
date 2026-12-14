@@ -39,7 +39,7 @@ app.use(gestionErreurs);
 
 async function startServer () {
     try {
-        await mongoose.connect("mongodb://127.0.0.1:27017/geoassist");
+        await mongoose.connect(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/geoassist");
         await Intervention.init();
         console.log("MongoDB connected");
     
